@@ -38,12 +38,12 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 
 app.use('/api', healthRoutes);
-app.use('/api', patientsRoutes);
-app.use('/api', appointmentsRoutes);
-app.use('/api', queueRoutes);
-app.use('/api', coordinationRoutes);
-app.use('/api', followUpsRoutes);
-app.use('/api', intakeRoutes);
+app.use('/api/patients', patientsRoutes);
+app.use('/api/appointments', appointmentsRoutes);
+app.use('/api/queue', queueRoutes);
+app.use('/api/coordination', coordinationRoutes);
+app.use('/api/follow-ups', followUpsRoutes);
+app.use('/api/intake', intakeRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
