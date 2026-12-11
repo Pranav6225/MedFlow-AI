@@ -12,27 +12,39 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+const allowedOrigins = (env.corsOrigin || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 // Enable Cross-Origin Resource Sharing for the MedFlow AI frontend
 app.use(
   cors({
-    origin: env.corsOrigin,
+    origin(origin, callback) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        /^https:\/\/.*\.vercel\.app$/.test(origin) ||
+        origin === 'http://localhost:5173' ||
+        origin === 'http://127.0.0.1:5173'
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Not allowed by CORS: ${origin}`));
+    },
     credentials: true,
-  })
+  }),
 );
+app.use(express.json({ limit: '1mb' }));
 
-// Parse incoming JSON request payloads
-app.use(express.json());
-
-// Mount API routes
 app.use('/api', healthRoutes);
-app.use('/api/patients', patientsRoutes);
-app.use('/api/appointments', appointmentsRoutes);
-app.use('/api/queue', queueRoutes);
-app.use('/api/coordination', coordinationRoutes);
-app.use('/api/follow-ups', followUpsRoutes);
-app.use('/api/intake', intakeRoutes);
+app.use('/api', patientsRoutes);
+app.use('/api', appointmentsRoutes);
+app.use('/api', queueRoutes);
+app.use('/api', coordinationRoutes);
+app.use('/api', followUpsRoutes);
+app.use('/api', intakeRoutes);
 
-// 404 handler and centralized error-handling middleware (must be registered last)
 app.use(notFoundHandler);
 app.use(errorHandler);
 
